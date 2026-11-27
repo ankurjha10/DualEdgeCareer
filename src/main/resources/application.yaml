@@ -1,0 +1,16 @@
+spring:
+  application:
+    name: Dual Edge Career
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/dualedgecareer
+    username: postgres
+    password: Ankur@123
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
