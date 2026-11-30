@@ -1,9 +1,25 @@
 package com.dualedge.career.entity;
 
 import com.dualedge.career.entity.enums.Gender;
-import jakarta.persistence.*;
-import jakarta.validation.constraints.NotNull;
-import lombok.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Index;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.Table;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
@@ -14,7 +30,13 @@ import java.util.List;
 import java.util.UUID;
 
 @Entity
-@Table(name = "student_profiles")
+@Table(
+        name = "student_profiles",
+        indexes = {
+                @Index(name = "idx_students_constituency_id", columnList = "constituency_id"),
+                @Index(name = "idx_students_school_id", columnList = "school_id")
+        }
+)
 @Getter
 @Setter
 @NoArgsConstructor
@@ -30,6 +52,17 @@ public class StudentProfile {
     @JoinColumn(name = "user_id", nullable = false, unique = true)
     private Users user;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "constituency_id")
+    private Constituency constituency;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "school_id")
+    private School school;
+
+    @Column(name = "target_exam", length = 100)
+    private String targetExam;
+
     @Builder.Default
     @OneToMany(mappedBy = "student")
     private List<AcademicRecord> academicRecords = new ArrayList<>();
@@ -42,7 +75,11 @@ public class StudentProfile {
     private String category;
 
     private String fatherName;
+    private String fatherPhone;
+    private String fatherOccupation;
+
     private String motherName;
+    private String motherPhone;
 
     @Column(length = 150)
     private String address;
@@ -52,10 +89,10 @@ public class StudentProfile {
     private Integer pincode;
 
     @CreationTimestamp
-    @NotNull
+    @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
     @UpdateTimestamp
-    @NotNull
+    @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 }

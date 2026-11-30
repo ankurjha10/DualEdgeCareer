@@ -52,7 +52,7 @@ public class OrderItem {
     @Builder.Default
     @Enumerated(EnumType.STRING)
     @Column(name = "item_type", nullable = false, length = 40)
-    private OrderItemType itemType = OrderItemType.PRODUCT;
+    private OrderItemType itemType = OrderItemType.STUDY_MATERIAL;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "product_id")

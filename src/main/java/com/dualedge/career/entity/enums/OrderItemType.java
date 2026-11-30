@@ -1,8 +1,7 @@
 package com.dualedge.career.entity.enums;
 
 public enum OrderItemType {
-    PRODUCT,
+    STUDY_MATERIAL,
     APPLICATION_SERVICE,
-    COUNSELLING_SERVICE,
-    MOCK_TEST
+    ADMISSION_SERVICE
 }

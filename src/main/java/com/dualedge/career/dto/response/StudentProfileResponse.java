@@ -12,11 +12,19 @@ public record StudentProfileResponse(
         UUID userId,
         String fullName,
         String email,
+        UUID constituencyId,
+        String constituencyName,
+        UUID schoolId,
+        String schoolName,
+        String targetExam,
         LocalDate dateOfBirth,
         Gender gender,
         String category,
         String fatherName,
+        String fatherPhone,
+        String fatherOccupation,
         String motherName,
+        String motherPhone,
         String address,
         String city,
         String state,
@@ -25,23 +33,31 @@ public record StudentProfileResponse(
         Instant updatedAt
 ) {
 
-    public static StudentProfileResponse from(StudentProfile profile) {
+    public static StudentProfileResponse from(StudentProfile p) {
         return new StudentProfileResponse(
-                profile.getId(),
-                profile.getUser() != null ? profile.getUser().getId() : null,
-                profile.getUser() != null ? profile.getUser().getFullName() : null,
-                profile.getUser() != null ? profile.getUser().getEmail() : null,
-                profile.getDateOfBirth(),
-                profile.getGender(),
-                profile.getCategory(),
-                profile.getFatherName(),
-                profile.getMotherName(),
-                profile.getAddress(),
-                profile.getCity(),
-                profile.getState(),
-                profile.getPincode(),
-                profile.getCreatedAt(),
-                profile.getUpdatedAt()
+                p.getId(),
+                p.getUser() != null ? p.getUser().getId() : null,
+                p.getUser() != null ? p.getUser().getFullName() : null,
+                p.getUser() != null ? p.getUser().getEmail() : null,
+                p.getConstituency() != null ? p.getConstituency().getId() : null,
+                p.getConstituency() != null ? p.getConstituency().getName() : null,
+                p.getSchool() != null ? p.getSchool().getId() : null,
+                p.getSchool() != null ? p.getSchool().getName() : null,
+                p.getTargetExam(),
+                p.getDateOfBirth(),
+                p.getGender(),
+                p.getCategory(),
+                p.getFatherName(),
+                p.getFatherPhone(),
+                p.getFatherOccupation(),
+                p.getMotherName(),
+                p.getMotherPhone(),
+                p.getAddress(),
+                p.getCity(),
+                p.getState(),
+                p.getPincode(),
+                p.getCreatedAt(),
+                p.getUpdatedAt()
         );
     }
 }

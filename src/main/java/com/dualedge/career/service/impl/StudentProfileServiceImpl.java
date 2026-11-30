@@ -3,12 +3,16 @@ package com.dualedge.career.service.impl;
 import com.dualedge.career.dto.request.AddAcademicRecordRequest;
 import com.dualedge.career.dto.request.UpsertStudentProfileRequest;
 import com.dualedge.career.entity.AcademicRecord;
+import com.dualedge.career.entity.Constituency;
+import com.dualedge.career.entity.School;
 import com.dualedge.career.entity.StudentProfile;
 import com.dualedge.career.entity.Users;
 import com.dualedge.career.exception.BusinessValidationException;
 import com.dualedge.career.exception.ResourceNotFoundException;
 import com.dualedge.career.exception.UnauthorizedActionException;
 import com.dualedge.career.repository.AcademicRecordRepository;
+import com.dualedge.career.repository.ConstituencyRepository;
+import com.dualedge.career.repository.SchoolRepository;
 import com.dualedge.career.repository.StudentProfileRepository;
 import com.dualedge.career.repository.UsersRepository;
 import com.dualedge.career.service.StudentProfileService;
@@ -31,6 +35,8 @@ public class StudentProfileServiceImpl implements StudentProfileService {
     private final StudentProfileRepository studentProfileRepository;
     private final AcademicRecordRepository academicRecordRepository;
     private final UsersRepository usersRepository;
+    private final ConstituencyRepository constituencyRepository;
+    private final SchoolRepository schoolRepository;
 
     @Override
     @Transactional
@@ -41,11 +47,27 @@ public class StudentProfileServiceImpl implements StudentProfileService {
         StudentProfile profile = studentProfileRepository.findByUserId(userId)
                 .orElseGet(() -> StudentProfile.builder().user(user).build());
 
+        Constituency constituency = request.constituencyId() != null
+                ? constituencyRepository.findById(request.constituencyId())
+                .orElseThrow(() -> new ResourceNotFoundException("Constituency not found: " + request.constituencyId()))
+                : null;
+
+        School school = request.schoolId() != null
+                ? schoolRepository.findById(request.schoolId())
+                .orElseThrow(() -> new ResourceNotFoundException("School not found: " + request.schoolId()))
+                : null;
+
+        profile.setConstituency(constituency);
+        profile.setSchool(school);
+        profile.setTargetExam(request.targetExam());
         profile.setDateOfBirth(request.dateOfBirth());
         profile.setGender(request.gender());
         profile.setCategory(request.category());
         profile.setFatherName(request.fatherName());
+        profile.setFatherPhone(request.fatherPhone());
+        profile.setFatherOccupation(request.fatherOccupation());
         profile.setMotherName(request.motherName());
+        profile.setMotherPhone(request.motherPhone());
         profile.setAddress(request.address());
         profile.setCity(request.city());
         profile.setState(request.state());
@@ -105,9 +127,11 @@ public class StudentProfileServiceImpl implements StudentProfileService {
     public void deleteAcademicRecord(UUID studentId, UUID recordId) {
         AcademicRecord record = academicRecordRepository.findById(recordId)
                 .orElseThrow(() -> new ResourceNotFoundException("Academic record not found: " + recordId));
+
         if (!record.getStudent().getId().equals(studentId)) {
             throw new UnauthorizedActionException("Academic record does not belong to student: " + studentId);
         }
+
         academicRecordRepository.delete(record);
     }
 }

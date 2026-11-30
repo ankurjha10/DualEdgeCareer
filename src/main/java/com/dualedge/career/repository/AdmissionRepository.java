@@ -9,7 +9,11 @@ import java.util.UUID;
 
 public interface AdmissionRepository extends JpaRepository<Admission, UUID> {
 
-    List<Admission> findByCounsellingCaseIdOrderByCreatedAtDesc(UUID counsellingCaseId);
+    List<Admission> findByStudentIdOrderByCreatedAtDesc(UUID studentId);
+
+    List<Admission> findByCollegeIdOrderByCreatedAtDesc(UUID collegeId);
+
+    List<Admission> findByAssignedStaffId(UUID assignedStaffId);
 
     List<Admission> findByStatus(AdmissionStatus status);
 }

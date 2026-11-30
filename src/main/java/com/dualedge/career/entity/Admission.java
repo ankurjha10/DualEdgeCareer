@@ -32,7 +32,9 @@ import java.util.UUID;
 @Table(
         name = "admissions",
         indexes = {
-                @Index(name = "idx_admissions_counselling_case_id", columnList = "counselling_case_id")
+                @Index(name = "idx_admissions_student_id", columnList = "student_id"),
+                @Index(name = "idx_admissions_college_id", columnList = "college_id"),
+                @Index(name = "idx_admissions_staff_id", columnList = "assigned_staff_id")
         }
 )
 @Getter
@@ -48,8 +50,8 @@ public class Admission {
 
     @NotNull
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "counselling_case_id", nullable = false)
-    private CounsellingCase counsellingCase;
+    @JoinColumn(name = "student_id", nullable = false)
+    private StudentProfile student;
 
     @NotNull
     @ManyToOne(fetch = FetchType.LAZY)
@@ -61,18 +63,24 @@ public class Admission {
     @JoinColumn(name = "course_id", nullable = false)
     private Course course;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "order_id")
+    private Order order;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "assigned_staff_id")
+    private Users assignedStaff;
+
     @NotNull
     @Enumerated(EnumType.STRING)
     @Column(name = "admission_type", nullable = false, length = 40)
     private AdmissionType admissionType;
 
     @NotNull
+    @Builder.Default
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 40)
-    private AdmissionStatus status;
-
-    @Column(name = "allotment_round")
-    private Integer allotmentRound;
+    private AdmissionStatus status = AdmissionStatus.ENQUIRY;
 
     @Column(name = "admission_fee", precision = 12, scale = 2)
     private BigDecimal admissionFee;

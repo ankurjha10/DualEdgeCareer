@@ -1,8 +1,8 @@
 package com.dualedge.career.entity.enums;
 
 public enum AdmissionType {
-    COUNSELLING,
-    DIRECT_ADMISSION,
     MANAGEMENT_QUOTA,
-    SPOT_ROUND
+    DIRECT_ADMISSION,
+    NRI_QUOTA,
+    MERIT_BASED
 }

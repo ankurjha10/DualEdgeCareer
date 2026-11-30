@@ -3,9 +3,7 @@ package com.dualedge.career.service.impl;
 import com.dualedge.career.dto.request.CreateOrderItemRequest;
 import com.dualedge.career.dto.request.CreateOrderRequest;
 import com.dualedge.career.dto.request.PaymentCallbackRequest;
-import com.dualedge.career.entity.CounsellingCase;
-import com.dualedge.career.entity.CounsellingService;
-import com.dualedge.career.entity.MockTest;
+import com.dualedge.career.entity.Admission;
 import com.dualedge.career.entity.Order;
 import com.dualedge.career.entity.OrderItem;
 import com.dualedge.career.entity.Payment;
@@ -13,16 +11,15 @@ import com.dualedge.career.entity.Product;
 import com.dualedge.career.entity.ProductAccess;
 import com.dualedge.career.entity.StudentApplication;
 import com.dualedge.career.entity.Users;
+import com.dualedge.career.entity.enums.AdmissionStatus;
 import com.dualedge.career.entity.enums.ApplicationStatus;
-import com.dualedge.career.entity.enums.CounsellingStatus;
 import com.dualedge.career.entity.enums.NotificationType;
 import com.dualedge.career.entity.enums.OrderItemType;
 import com.dualedge.career.entity.enums.OrderStatus;
 import com.dualedge.career.entity.enums.PaymentStatus;
 import com.dualedge.career.exception.BusinessValidationException;
 import com.dualedge.career.exception.ResourceNotFoundException;
-import com.dualedge.career.repository.CounsellingCaseRepository;
-import com.dualedge.career.repository.MockTestRepository;
+import com.dualedge.career.repository.AdmissionRepository;
 import com.dualedge.career.repository.OrderItemRepository;
 import com.dualedge.career.repository.OrderRepository;
 import com.dualedge.career.repository.PaymentRepository;
@@ -56,8 +53,7 @@ public class OrderAndPaymentServiceImpl implements OrderAndPaymentService {
     private final ProductAccessRepository productAccessRepository;
     private final ProductRepository productRepository;
     private final StudentApplicationRepository studentApplicationRepository;
-    private final CounsellingCaseRepository counsellingCaseRepository;
-    private final MockTestRepository mockTestRepository;
+    private final AdmissionRepository admissionRepository;
     private final UsersRepository usersRepository;
     private final NotificationService notificationService;
 
@@ -189,17 +185,16 @@ public class OrderAndPaymentServiceImpl implements OrderAndPaymentService {
 
     private ResolvedOrderLine resolveOrderLine(Order order, CreateOrderItemRequest itemRequest) {
         return switch (itemRequest.itemType()) {
-            case PRODUCT -> resolveProductLine(order, itemRequest);
+            case STUDY_MATERIAL -> resolveStudyMaterialLine(order, itemRequest);
             case APPLICATION_SERVICE -> resolveApplicationLine(order, itemRequest);
-            case COUNSELLING_SERVICE -> resolveCounsellingLine(order, itemRequest);
-            case MOCK_TEST -> resolveMockTestLine(order, itemRequest);
+            case ADMISSION_SERVICE -> resolveAdmissionLine(order, itemRequest);
         };
     }
 
-    private ResolvedOrderLine resolveProductLine(Order order, CreateOrderItemRequest itemRequest) {
+    private ResolvedOrderLine resolveStudyMaterialLine(Order order, CreateOrderItemRequest itemRequest) {
         UUID productId = itemRequest.productId() != null ? itemRequest.productId() : itemRequest.referenceId();
         if (productId == null) {
-            throw new BusinessValidationException("productId is required for PRODUCT order item");
+            throw new BusinessValidationException("productId is required for STUDY_MATERIAL order item");
         }
         Product product = productRepository.findById(productId)
                 .orElseThrow(() -> new ResourceNotFoundException("Product not found: " + productId));
@@ -215,7 +210,7 @@ public class OrderAndPaymentServiceImpl implements OrderAndPaymentService {
 
         OrderItem orderItem = OrderItem.builder()
                 .order(order)
-                .itemType(OrderItemType.PRODUCT)
+                .itemType(OrderItemType.STUDY_MATERIAL)
                 .product(product)
                 .referenceId(product.getId())
                 .itemName(product.getName())
@@ -251,54 +246,28 @@ public class OrderAndPaymentServiceImpl implements OrderAndPaymentService {
         return new ResolvedOrderLine(orderItem, application.getGstAmount());
     }
 
-    private ResolvedOrderLine resolveCounsellingLine(Order order, CreateOrderItemRequest itemRequest) {
+    private ResolvedOrderLine resolveAdmissionLine(Order order, CreateOrderItemRequest itemRequest) {
         if (itemRequest.referenceId() == null) {
-            throw new BusinessValidationException("referenceId (counsellingCaseId) is required");
+            throw new BusinessValidationException("referenceId (admissionId) is required for ADMISSION_SERVICE order item");
         }
-        CounsellingCase counsellingCase = counsellingCaseRepository.findById(itemRequest.referenceId())
+        Admission admission = admissionRepository.findById(itemRequest.referenceId())
                 .orElseThrow(() -> new ResourceNotFoundException(
-                        "Counselling case not found: " + itemRequest.referenceId()
+                        "Admission not found: " + itemRequest.referenceId()
                 ));
-        counsellingCase.setOrder(order);
-        counsellingCaseRepository.save(counsellingCase);
+        admission.setOrder(order);
+        admissionRepository.save(admission);
 
-        CounsellingService service = counsellingCase.getCounsellingService();
-        BigDecimal fee = service.getServiceFee();
-        BigDecimal gstAmount = calculateGst(fee, service.getGstPercentage());
+        BigDecimal fee = admission.getAdmissionFee() != null ? admission.getAdmissionFee() : BigDecimal.ZERO;
+        String itemName = admission.getCollege().getName() + " - " + admission.getCourse().getCourseName();
 
         OrderItem orderItem = OrderItem.builder()
                 .order(order)
-                .itemType(OrderItemType.COUNSELLING_SERVICE)
-                .referenceId(counsellingCase.getId())
-                .itemName(service.getName())
+                .itemType(OrderItemType.ADMISSION_SERVICE)
+                .referenceId(admission.getId())
+                .itemName(itemName)
                 .quantity(1)
                 .unitPrice(fee)
                 .totalPrice(fee)
-                .build();
-
-        return new ResolvedOrderLine(orderItem, gstAmount);
-    }
-
-    private ResolvedOrderLine resolveMockTestLine(Order order, CreateOrderItemRequest itemRequest) {
-        if (itemRequest.referenceId() == null) {
-            throw new BusinessValidationException("referenceId (mockTestId) is required");
-        }
-        MockTest mockTest = mockTestRepository.findById(itemRequest.referenceId())
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "MockTest not found: " + itemRequest.referenceId()
-                ));
-        if (!Boolean.TRUE.equals(mockTest.getIsPaid()) || mockTest.getPrice() == null) {
-            throw new BusinessValidationException("Mock test is not configured as a paid item");
-        }
-
-        OrderItem orderItem = OrderItem.builder()
-                .order(order)
-                .itemType(OrderItemType.MOCK_TEST)
-                .referenceId(mockTest.getId())
-                .itemName(mockTest.getTitle())
-                .quantity(1)
-                .unitPrice(mockTest.getPrice())
-                .totalPrice(mockTest.getPrice())
                 .build();
 
         return new ResolvedOrderLine(orderItem, BigDecimal.ZERO);
@@ -309,7 +278,7 @@ public class OrderAndPaymentServiceImpl implements OrderAndPaymentService {
         Instant now = Instant.now();
 
         for (OrderItem item : items) {
-            if (item.getItemType() == OrderItemType.PRODUCT && item.getProduct() != null) {
+            if (item.getItemType() == OrderItemType.STUDY_MATERIAL && item.getProduct() != null) {
                 ProductAccess access = productAccessRepository
                         .findByUserIdAndProductId(order.getUser().getId(), item.getProduct().getId())
                         .orElseGet(() -> ProductAccess.builder()
@@ -328,12 +297,10 @@ public class OrderAndPaymentServiceImpl implements OrderAndPaymentService {
                         studentApplicationRepository.save(app);
                     }
                 });
-            } else if (item.getItemType() == OrderItemType.COUNSELLING_SERVICE && item.getReferenceId() != null) {
-                counsellingCaseRepository.findById(item.getReferenceId()).ifPresent(cCase -> {
-                    if (cCase.getStatus() == CounsellingStatus.PENDING_PAYMENT) {
-                        cCase.setStatus(CounsellingStatus.OPEN);
-                        counsellingCaseRepository.save(cCase);
-                    }
+            } else if (item.getItemType() == OrderItemType.ADMISSION_SERVICE && item.getReferenceId() != null) {
+                admissionRepository.findById(item.getReferenceId()).ifPresent(admission -> {
+                    admission.setStatus(AdmissionStatus.FEE_PAID);
+                    admissionRepository.save(admission);
                 });
             }
         }

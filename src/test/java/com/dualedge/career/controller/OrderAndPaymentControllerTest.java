@@ -64,7 +64,7 @@ class OrderAndPaymentControllerTest {
                     "discountAmount": 0,
                     "items": [
                         {
-                            "itemType": "PRODUCT",
+                            "itemType": "STUDY_MATERIAL",
                             "productId": "%s",
                             "quantity": 1
                         }

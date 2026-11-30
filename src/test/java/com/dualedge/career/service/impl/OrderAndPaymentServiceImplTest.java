@@ -13,8 +13,7 @@ import com.dualedge.career.entity.enums.NotificationType;
 import com.dualedge.career.entity.enums.OrderItemType;
 import com.dualedge.career.entity.enums.OrderStatus;
 import com.dualedge.career.entity.enums.PaymentStatus;
-import com.dualedge.career.repository.CounsellingCaseRepository;
-import com.dualedge.career.repository.MockTestRepository;
+import com.dualedge.career.repository.AdmissionRepository;
 import com.dualedge.career.repository.OrderItemRepository;
 import com.dualedge.career.repository.OrderRepository;
 import com.dualedge.career.repository.PaymentRepository;
@@ -59,9 +58,7 @@ class OrderAndPaymentServiceImplTest {
     @Mock
     private StudentApplicationRepository studentApplicationRepository;
     @Mock
-    private CounsellingCaseRepository counsellingCaseRepository;
-    @Mock
-    private MockTestRepository mockTestRepository;
+    private AdmissionRepository admissionRepository;
     @Mock
     private UsersRepository usersRepository;
     @Mock
@@ -95,7 +92,7 @@ class OrderAndPaymentServiceImplTest {
         OrderItem productItem = OrderItem.builder()
                 .id(UUID.randomUUID())
                 .order(order)
-                .itemType(OrderItemType.PRODUCT)
+                .itemType(OrderItemType.STUDY_MATERIAL)
                 .product(product)
                 .build();
         OrderItem appItem = OrderItem.builder()

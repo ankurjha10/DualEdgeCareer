@@ -3,19 +3,15 @@ package com.dualedge.career.service.impl;
 import com.dualedge.career.dto.request.AddProductFileRequest;
 import com.dualedge.career.dto.request.CreateProductRequest;
 import com.dualedge.career.entity.Exam;
-import com.dualedge.career.entity.MockTest;
 import com.dualedge.career.entity.Product;
 import com.dualedge.career.entity.ProductAccess;
 import com.dualedge.career.entity.ProductFile;
-import com.dualedge.career.entity.Subject;
 import com.dualedge.career.entity.enums.ProductType;
 import com.dualedge.career.exception.ResourceNotFoundException;
 import com.dualedge.career.repository.ExamRepository;
-import com.dualedge.career.repository.MockTestRepository;
 import com.dualedge.career.repository.ProductAccessRepository;
 import com.dualedge.career.repository.ProductFileRepository;
 import com.dualedge.career.repository.ProductRepository;
-import com.dualedge.career.repository.SubjectRepository;
 import com.dualedge.career.service.ProductService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -35,8 +31,6 @@ public class ProductServiceImpl implements ProductService {
     private final ProductFileRepository productFileRepository;
     private final ProductAccessRepository productAccessRepository;
     private final ExamRepository examRepository;
-    private final SubjectRepository subjectRepository;
-    private final MockTestRepository mockTestRepository;
 
     @Override
     @Transactional
@@ -45,25 +39,19 @@ public class ProductServiceImpl implements ProductService {
                 ? examRepository.findById(request.examId())
                 .orElseThrow(() -> new ResourceNotFoundException("Exam not found: " + request.examId()))
                 : null;
-        Subject subject = request.subjectId() != null
-                ? subjectRepository.findById(request.subjectId())
-                .orElseThrow(() -> new ResourceNotFoundException("Subject not found: " + request.subjectId()))
-                : null;
-        MockTest mockTest = request.mockTestId() != null
-                ? mockTestRepository.findById(request.mockTestId())
-                .orElseThrow(() -> new ResourceNotFoundException("MockTest not found: " + request.mockTestId()))
-                : null;
 
         Product product = Product.builder()
                 .exam(exam)
-                .subject(subject)
-                .mockTest(mockTest)
                 .name(request.name())
                 .description(request.description())
                 .productType(request.productType())
                 .price(request.price())
                 .discountedPrice(request.discountedPrice())
                 .gstPercentage(request.gstPercentage() != null ? request.gstPercentage() : BigDecimal.ZERO)
+                .pdfStorageKey(request.pdfStorageKey())
+                .thumbnailStorageKey(request.thumbnailStorageKey())
+                .fileSizeBytes(request.fileSizeBytes())
+                .isPublished(true)
                 .isActive(true)
                 .build();
 

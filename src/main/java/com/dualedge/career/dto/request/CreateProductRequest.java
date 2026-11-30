@@ -8,14 +8,15 @@ import java.math.BigDecimal;
 import java.util.UUID;
 
 public record CreateProductRequest(
-        UUID examId,
-        UUID subjectId,
-        UUID mockTestId,
         @NotBlank String name,
         String description,
         @NotNull ProductType productType,
+        UUID examId,
         @NotNull BigDecimal price,
         BigDecimal discountedPrice,
-        BigDecimal gstPercentage
+        BigDecimal gstPercentage,
+        String pdfStorageKey,
+        String thumbnailStorageKey,
+        Long fileSizeBytes
 ) {
 }

@@ -13,31 +13,35 @@ public record ProductResponse(
         String description,
         ProductType productType,
         UUID examId,
-        UUID subjectId,
-        UUID mockTestId,
         BigDecimal price,
         BigDecimal discountedPrice,
         BigDecimal gstPercentage,
+        String pdfStorageKey,
+        String thumbnailStorageKey,
+        Long fileSizeBytes,
+        Boolean isPublished,
         Boolean isActive,
         Instant createdAt,
         Instant updatedAt
 ) {
 
-    public static ProductResponse from(Product product) {
+    public static ProductResponse from(Product p) {
         return new ProductResponse(
-                product.getId(),
-                product.getName(),
-                product.getDescription(),
-                product.getProductType(),
-                product.getExam() != null ? product.getExam().getId() : null,
-                product.getSubject() != null ? product.getSubject().getId() : null,
-                product.getMockTest() != null ? product.getMockTest().getId() : null,
-                product.getPrice(),
-                product.getDiscountedPrice(),
-                product.getGstPercentage(),
-                product.getIsActive(),
-                product.getCreatedAt(),
-                product.getUpdatedAt()
+                p.getId(),
+                p.getName(),
+                p.getDescription(),
+                p.getProductType(),
+                p.getExam() != null ? p.getExam().getId() : null,
+                p.getPrice(),
+                p.getDiscountedPrice(),
+                p.getGstPercentage(),
+                p.getPdfStorageKey(),
+                p.getThumbnailStorageKey(),
+                p.getFileSizeBytes(),
+                p.getIsPublished(),
+                p.getIsActive(),
+                p.getCreatedAt(),
+                p.getUpdatedAt()
         );
     }
 }

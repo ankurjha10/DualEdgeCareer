@@ -1,11 +1,11 @@
 package com.dualedge.career.entity.enums;
 
 public enum AdmissionStatus {
-    PROVISIONAL,
-    ALLOTTED,
+    ENQUIRY,
+    DOCUMENTS_PENDING,
     DOCUMENTS_VERIFIED,
+    SEAT_BLOCKED,
     FEE_PAID,
     CONFIRMED,
-    WITHDRAWN,
     CANCELLED
 }

@@ -55,20 +55,12 @@ public class Product {
 
     @NotNull
     @Enumerated(EnumType.STRING)
-    @Column(name = "product_type", nullable = false, length = 30)
+    @Column(name = "product_type", nullable = false, length = 40)
     private ProductType productType;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "exam_id")
     private Exam exam;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "subject_id")
-    private Subject subject;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "mock_test_id")
-    private MockTest mockTest;
 
     @NotNull
     @Column(name = "price", nullable = false, precision = 10, scale = 2)
@@ -81,6 +73,20 @@ public class Product {
     @Builder.Default
     @Column(name = "gst_percentage", nullable = false, precision = 5, scale = 2)
     private BigDecimal gstPercentage = BigDecimal.ZERO;
+
+    @Column(name = "pdf_storage_key", columnDefinition = "TEXT")
+    private String pdfStorageKey;
+
+    @Column(name = "thumbnail_storage_key", columnDefinition = "TEXT")
+    private String thumbnailStorageKey;
+
+    @Column(name = "file_size_bytes")
+    private Long fileSizeBytes;
+
+    @NotNull
+    @Builder.Default
+    @Column(name = "is_published", nullable = false)
+    private Boolean isPublished = true;
 
     @NotNull
     @Builder.Default

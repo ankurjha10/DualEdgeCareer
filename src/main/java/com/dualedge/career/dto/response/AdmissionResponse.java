@@ -11,12 +11,17 @@ import java.util.UUID;
 
 public record AdmissionResponse(
         UUID id,
-        UUID counsellingCaseId,
+        UUID studentId,
+        String studentName,
         UUID collegeId,
+        String collegeName,
         UUID courseId,
+        String courseName,
+        UUID orderId,
+        UUID assignedStaffId,
+        String assignedStaffName,
         AdmissionType admissionType,
         AdmissionStatus status,
-        Integer allotmentRound,
         BigDecimal admissionFee,
         LocalDate admissionDate,
         String notes,
@@ -24,20 +29,25 @@ public record AdmissionResponse(
         Instant updatedAt
 ) {
 
-    public static AdmissionResponse from(Admission admission) {
+    public static AdmissionResponse from(Admission a) {
         return new AdmissionResponse(
-                admission.getId(),
-                admission.getCounsellingCase() != null ? admission.getCounsellingCase().getId() : null,
-                admission.getCollege() != null ? admission.getCollege().getId() : null,
-                admission.getCourse() != null ? admission.getCourse().getId() : null,
-                admission.getAdmissionType(),
-                admission.getStatus(),
-                admission.getAllotmentRound(),
-                admission.getAdmissionFee(),
-                admission.getAdmissionDate(),
-                admission.getNotes(),
-                admission.getCreatedAt(),
-                admission.getUpdatedAt()
+                a.getId(),
+                a.getStudent() != null ? a.getStudent().getId() : null,
+                a.getStudent() != null && a.getStudent().getUser() != null ? a.getStudent().getUser().getFullName() : null,
+                a.getCollege() != null ? a.getCollege().getId() : null,
+                a.getCollege() != null ? a.getCollege().getName() : null,
+                a.getCourse() != null ? a.getCourse().getId() : null,
+                a.getCourse() != null ? a.getCourse().getCourseName() : null,
+                a.getOrder() != null ? a.getOrder().getId() : null,
+                a.getAssignedStaff() != null ? a.getAssignedStaff().getId() : null,
+                a.getAssignedStaff() != null ? a.getAssignedStaff().getFullName() : null,
+                a.getAdmissionType(),
+                a.getStatus(),
+                a.getAdmissionFee(),
+                a.getAdmissionDate(),
+                a.getNotes(),
+                a.getCreatedAt(),
+                a.getUpdatedAt()
         );
     }
 }
