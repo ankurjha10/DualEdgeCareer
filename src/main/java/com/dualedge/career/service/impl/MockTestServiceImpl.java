@@ -1,6 +1,7 @@
 package com.dualedge.career.service.impl;
 
-import com.dualedge.career.dto.MockTestQuestionInput;
+import com.dualedge.career.dto.request.CreateMockTestRequest;
+import com.dualedge.career.dto.request.MockTestQuestionInput;
 import com.dualedge.career.entity.Exam;
 import com.dualedge.career.entity.MockTest;
 import com.dualedge.career.entity.MockTestQuestion;
@@ -33,10 +34,19 @@ public class MockTestServiceImpl implements MockTestService {
 
     @Override
     @Transactional
-    public MockTest createMockTest(UUID examId, MockTest mockTest) {
-        Exam exam = examRepository.findById(examId)
-                .orElseThrow(() -> new ResourceNotFoundException("Exam not found: " + examId));
-        mockTest.setExam(exam);
+    public MockTest createMockTest(CreateMockTestRequest request) {
+        Exam exam = examRepository.findById(request.examId())
+                .orElseThrow(() -> new ResourceNotFoundException("Exam not found: " + request.examId()));
+        MockTest mockTest = MockTest.builder()
+                .exam(exam)
+                .title(request.title())
+                .description(request.description())
+                .durationMinutes(request.durationMinutes())
+                .totalQuestions(request.totalQuestions())
+                .totalMarks(request.totalMarks())
+                .isPaid(request.isPaid())
+                .price(request.price())
+                .build();
         return mockTestRepository.save(mockTest);
     }
 

@@ -1,5 +1,7 @@
 package com.dualedge.career.service;
 
+import com.dualedge.career.dto.request.AddProductFileRequest;
+import com.dualedge.career.dto.request.CreateProductRequest;
 import com.dualedge.career.entity.Product;
 import com.dualedge.career.entity.ProductAccess;
 import com.dualedge.career.entity.ProductFile;
@@ -10,13 +12,13 @@ import java.util.UUID;
 
 public interface ProductService {
 
-    Product createProduct(UUID examId, UUID subjectId, UUID mockTestId, Product product);
+    Product createProduct(CreateProductRequest request);
 
     Product getProductById(UUID productId);
 
     List<Product> getActiveProducts(ProductType productType);
 
-    ProductFile addProductFile(UUID productId, ProductFile file);
+    ProductFile addProductFile(UUID productId, AddProductFileRequest request);
 
     List<ProductFile> getProductFiles(UUID productId);
 

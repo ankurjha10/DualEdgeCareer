@@ -1,6 +1,6 @@
 package com.dualedge.career.service;
 
-import com.dualedge.career.dto.UploadDocumentRequest;
+import com.dualedge.career.dto.request.UploadDocumentRequest;
 import com.dualedge.career.entity.ApplicationDocument;
 import com.dualedge.career.entity.Document;
 import com.dualedge.career.entity.StudentApplication;

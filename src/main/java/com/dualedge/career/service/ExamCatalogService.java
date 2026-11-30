@@ -1,6 +1,8 @@
 package com.dualedge.career.service;
 
-import com.dualedge.career.dto.CreateQuestionRequest;
+import com.dualedge.career.dto.request.CreateExamRequest;
+import com.dualedge.career.dto.request.CreateQuestionRequest;
+import com.dualedge.career.dto.request.CreateSubjectRequest;
 import com.dualedge.career.entity.Exam;
 import com.dualedge.career.entity.Question;
 import com.dualedge.career.entity.QuestionOption;
@@ -12,13 +14,13 @@ import java.util.UUID;
 
 public interface ExamCatalogService {
 
-    Exam createExam(Exam exam);
+    Exam createExam(CreateExamRequest request);
 
     Exam getExamById(UUID examId);
 
     List<Exam> getActiveExams();
 
-    Subject createSubject(UUID examId, Subject subject);
+    Subject createSubject(UUID examId, CreateSubjectRequest request);
 
     List<Subject> getActiveSubjectsByExam(UUID examId);
 

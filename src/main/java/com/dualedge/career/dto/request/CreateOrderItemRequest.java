@@ -1,4 +1,4 @@
-package com.dualedge.career.dto;
+package com.dualedge.career.dto.request;
 
 import com.dualedge.career.entity.enums.OrderItemType;
 import jakarta.validation.constraints.Min;

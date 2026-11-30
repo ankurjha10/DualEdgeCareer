@@ -1,5 +1,7 @@
 package com.dualedge.career.service.impl;
 
+import com.dualedge.career.dto.request.AddProductFileRequest;
+import com.dualedge.career.dto.request.CreateProductRequest;
 import com.dualedge.career.entity.Exam;
 import com.dualedge.career.entity.MockTest;
 import com.dualedge.career.entity.Product;
@@ -19,6 +21,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -37,25 +40,33 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     @Transactional
-    public Product createProduct(UUID examId, UUID subjectId, UUID mockTestId, Product product) {
-        if (examId != null) {
-            Exam exam = examRepository.findById(examId)
-                    .orElseThrow(() -> new ResourceNotFoundException("Exam not found: " + examId));
-            product.setExam(exam);
-        }
-        if (subjectId != null) {
-            Subject subject = subjectRepository.findById(subjectId)
-                    .orElseThrow(() -> new ResourceNotFoundException("Subject not found: " + subjectId));
-            product.setSubject(subject);
-        }
-        if (mockTestId != null) {
-            MockTest mockTest = mockTestRepository.findById(mockTestId)
-                    .orElseThrow(() -> new ResourceNotFoundException("MockTest not found: " + mockTestId));
-            product.setMockTest(mockTest);
-        }
-        if (product.getIsActive() == null) {
-            product.setIsActive(true);
-        }
+    public Product createProduct(CreateProductRequest request) {
+        Exam exam = request.examId() != null
+                ? examRepository.findById(request.examId())
+                .orElseThrow(() -> new ResourceNotFoundException("Exam not found: " + request.examId()))
+                : null;
+        Subject subject = request.subjectId() != null
+                ? subjectRepository.findById(request.subjectId())
+                .orElseThrow(() -> new ResourceNotFoundException("Subject not found: " + request.subjectId()))
+                : null;
+        MockTest mockTest = request.mockTestId() != null
+                ? mockTestRepository.findById(request.mockTestId())
+                .orElseThrow(() -> new ResourceNotFoundException("MockTest not found: " + request.mockTestId()))
+                : null;
+
+        Product product = Product.builder()
+                .exam(exam)
+                .subject(subject)
+                .mockTest(mockTest)
+                .name(request.name())
+                .description(request.description())
+                .productType(request.productType())
+                .price(request.price())
+                .discountedPrice(request.discountedPrice())
+                .gstPercentage(request.gstPercentage() != null ? request.gstPercentage() : BigDecimal.ZERO)
+                .isActive(true)
+                .build();
+
         return productRepository.save(product);
     }
 
@@ -75,9 +86,17 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     @Transactional
-    public ProductFile addProductFile(UUID productId, ProductFile file) {
+    public ProductFile addProductFile(UUID productId, AddProductFileRequest request) {
         Product product = getProductById(productId);
-        file.setProduct(product);
+        ProductFile file = ProductFile.builder()
+                .product(product)
+                .fileName(request.fileName())
+                .storageKey(request.storageKey())
+                .fileSizeBytes(request.fileSizeBytes())
+                .mimeType(request.mimeType())
+                .displayOrder(request.displayOrder() != null ? request.displayOrder() : 0)
+                .isPreview(Boolean.TRUE.equals(request.isPreview()))
+                .build();
         return productFileRepository.save(file);
     }
 

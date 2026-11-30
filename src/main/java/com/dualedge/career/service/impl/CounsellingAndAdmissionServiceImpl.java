@@ -1,6 +1,8 @@
 package com.dualedge.career.service.impl;
 
-import com.dualedge.career.dto.RecordAdmissionRequest;
+import com.dualedge.career.dto.request.CreateCollegeRequest;
+import com.dualedge.career.dto.request.CreateCourseRequest;
+import com.dualedge.career.dto.request.RecordAdmissionRequest;
 import com.dualedge.career.entity.Admission;
 import com.dualedge.career.entity.College;
 import com.dualedge.career.entity.CollegePreference;
@@ -122,13 +124,21 @@ public class CounsellingAndAdmissionServiceImpl implements CounsellingAndAdmissi
 
     @Override
     @Transactional
-    public College createCollege(College college) {
-        if (college.getCollegeCode() != null && collegeRepository.existsByCollegeCode(college.getCollegeCode())) {
-            throw new DuplicateResourceException("College code already exists: " + college.getCollegeCode());
+    public College createCollege(CreateCollegeRequest request) {
+        if (request.collegeCode() != null && collegeRepository.existsByCollegeCode(request.collegeCode())) {
+            throw new DuplicateResourceException("College code already exists: " + request.collegeCode());
         }
-        if (college.getIsActive() == null) {
-            college.setIsActive(true);
-        }
+        College college = College.builder()
+                .name(request.name())
+                .shortName(request.shortName())
+                .collegeCode(request.collegeCode())
+                .collegeType(request.collegeType())
+                .state(request.state())
+                .city(request.city())
+                .address(request.address())
+                .websiteUrl(request.websiteUrl())
+                .isActive(true)
+                .build();
         return collegeRepository.save(college);
     }
 
@@ -139,12 +149,15 @@ public class CounsellingAndAdmissionServiceImpl implements CounsellingAndAdmissi
 
     @Override
     @Transactional
-    public Course createCourse(UUID collegeId, Course course) {
+    public Course createCourse(UUID collegeId, CreateCourseRequest request) {
         College college = findCollegeOrThrow(collegeId);
-        course.setCollege(college);
-        if (course.getIsActive() == null) {
-            course.setIsActive(true);
-        }
+        Course course = Course.builder()
+                .college(college)
+                .courseName(request.courseName())
+                .degreeName(request.degreeName())
+                .durationYears(request.durationYears())
+                .isActive(true)
+                .build();
         return courseRepository.save(course);
     }
 

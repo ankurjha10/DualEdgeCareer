@@ -1,5 +1,6 @@
 package com.dualedge.career.service.impl;
 
+import com.dualedge.career.dto.request.CreateCounsellingServiceRequest;
 import com.dualedge.career.entity.CounsellingService;
 import com.dualedge.career.exception.DuplicateResourceException;
 import com.dualedge.career.exception.ResourceNotFoundException;
@@ -22,19 +23,21 @@ public class CounsellingCatalogServiceImpl implements CounsellingCatalogService 
 
     @Override
     @Transactional
-    public CounsellingService createService(CounsellingService counsellingService) {
-        if (counsellingServiceRepository.existsByServiceCode(counsellingService.getServiceCode())) {
+    public CounsellingService createService(CreateCounsellingServiceRequest request) {
+        if (counsellingServiceRepository.existsByServiceCode(request.serviceCode())) {
             throw new DuplicateResourceException(
-                    "Counselling service code already exists: " + counsellingService.getServiceCode()
+                    "Counselling service code already exists: " + request.serviceCode()
             );
         }
-        if (counsellingService.getGstPercentage() == null) {
-            counsellingService.setGstPercentage(BigDecimal.ZERO);
-        }
-        if (counsellingService.getIsActive() == null) {
-            counsellingService.setIsActive(true);
-        }
-        return counsellingServiceRepository.save(counsellingService);
+        CounsellingService service = CounsellingService.builder()
+                .name(request.name())
+                .serviceCode(request.serviceCode())
+                .description(request.description())
+                .serviceFee(request.serviceFee())
+                .gstPercentage(request.gstPercentage() != null ? request.gstPercentage() : BigDecimal.ZERO)
+                .isActive(true)
+                .build();
+        return counsellingServiceRepository.save(service);
     }
 
     @Override

@@ -30,6 +30,7 @@ public class StudentProfile {
     @JoinColumn(name = "user_id", nullable = false, unique = true)
     private Users user;
 
+    @Builder.Default
     @OneToMany(mappedBy = "student")
     private List<AcademicRecord> academicRecords = new ArrayList<>();
 

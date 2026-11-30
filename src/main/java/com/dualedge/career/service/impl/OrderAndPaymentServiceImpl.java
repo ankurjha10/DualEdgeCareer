@@ -1,8 +1,8 @@
 package com.dualedge.career.service.impl;
 
-import com.dualedge.career.dto.CreateOrderItemRequest;
-import com.dualedge.career.dto.CreateOrderRequest;
-import com.dualedge.career.dto.PaymentCallbackRequest;
+import com.dualedge.career.dto.request.CreateOrderItemRequest;
+import com.dualedge.career.dto.request.CreateOrderRequest;
+import com.dualedge.career.dto.request.PaymentCallbackRequest;
 import com.dualedge.career.entity.CounsellingCase;
 import com.dualedge.career.entity.CounsellingService;
 import com.dualedge.career.entity.MockTest;

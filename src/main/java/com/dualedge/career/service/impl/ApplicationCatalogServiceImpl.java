@@ -1,5 +1,6 @@
 package com.dualedge.career.service.impl;
 
+import com.dualedge.career.dto.request.CreateApplicationServiceRequest;
 import com.dualedge.career.entity.ApplicationService;
 import com.dualedge.career.entity.Exam;
 import com.dualedge.career.exception.DuplicateResourceException;
@@ -24,21 +25,27 @@ public class ApplicationCatalogServiceImpl implements ApplicationCatalogService 
 
     @Override
     @Transactional
-    public ApplicationService createService(UUID examId, ApplicationService applicationService) {
-        if (applicationServiceRepository.existsByServiceCode(applicationService.getServiceCode())) {
+    public ApplicationService createService(CreateApplicationServiceRequest request) {
+        if (applicationServiceRepository.existsByServiceCode(request.serviceCode())) {
             throw new DuplicateResourceException(
-                    "Application service code already exists: " + applicationService.getServiceCode()
+                    "Application service code already exists: " + request.serviceCode()
             );
         }
-        if (examId != null) {
-            Exam exam = examRepository.findById(examId)
-                    .orElseThrow(() -> new ResourceNotFoundException("Exam not found: " + examId));
-            applicationService.setExam(exam);
+        Exam exam = null;
+        if (request.examId() != null) {
+            exam = examRepository.findById(request.examId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Exam not found: " + request.examId()));
         }
-        if (applicationService.getIsActive() == null) {
-            applicationService.setIsActive(true);
-        }
-        return applicationServiceRepository.save(applicationService);
+        ApplicationService service = ApplicationService.builder()
+                .exam(exam)
+                .name(request.name())
+                .serviceCode(request.serviceCode())
+                .description(request.description())
+                .baseFee(request.baseFee())
+                .gstPercentage(request.gstPercentage())
+                .isActive(true)
+                .build();
+        return applicationServiceRepository.save(service);
     }
 
     @Override

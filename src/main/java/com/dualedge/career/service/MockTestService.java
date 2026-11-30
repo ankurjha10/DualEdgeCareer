@@ -1,6 +1,7 @@
 package com.dualedge.career.service;
 
-import com.dualedge.career.dto.MockTestQuestionInput;
+import com.dualedge.career.dto.request.CreateMockTestRequest;
+import com.dualedge.career.dto.request.MockTestQuestionInput;
 import com.dualedge.career.entity.MockTest;
 import com.dualedge.career.entity.MockTestQuestion;
 
@@ -9,7 +10,7 @@ import java.util.UUID;
 
 public interface MockTestService {
 
-    MockTest createMockTest(UUID examId, MockTest mockTest);
+    MockTest createMockTest(CreateMockTestRequest request);
 
     MockTest getMockTestById(UUID mockTestId);
 

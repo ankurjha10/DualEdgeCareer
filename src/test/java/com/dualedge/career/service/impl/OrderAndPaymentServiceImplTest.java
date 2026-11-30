@@ -1,6 +1,6 @@
 package com.dualedge.career.service.impl;
 
-import com.dualedge.career.dto.PaymentCallbackRequest;
+import com.dualedge.career.dto.request.PaymentCallbackRequest;
 import com.dualedge.career.entity.Order;
 import com.dualedge.career.entity.OrderItem;
 import com.dualedge.career.entity.Payment;

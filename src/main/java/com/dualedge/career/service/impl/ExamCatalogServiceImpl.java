@@ -1,7 +1,9 @@
 package com.dualedge.career.service.impl;
 
-import com.dualedge.career.dto.CreateQuestionRequest;
-import com.dualedge.career.dto.QuestionOptionInput;
+import com.dualedge.career.dto.request.CreateExamRequest;
+import com.dualedge.career.dto.request.CreateQuestionRequest;
+import com.dualedge.career.dto.request.CreateSubjectRequest;
+import com.dualedge.career.dto.request.QuestionOptionInput;
 import com.dualedge.career.entity.Exam;
 import com.dualedge.career.entity.Question;
 import com.dualedge.career.entity.QuestionOption;
@@ -36,13 +38,16 @@ public class ExamCatalogServiceImpl implements ExamCatalogService {
 
     @Override
     @Transactional
-    public Exam createExam(Exam exam) {
-        if (exam.getCode() != null && examRepository.existsByCode(exam.getCode())) {
-            throw new DuplicateResourceException("Exam code already exists: " + exam.getCode());
+    public Exam createExam(CreateExamRequest request) {
+        if (request.code() != null && examRepository.existsByCode(request.code())) {
+            throw new DuplicateResourceException("Exam code already exists: " + request.code());
         }
-        if (exam.getIsActive() == null) {
-            exam.setIsActive(true);
-        }
+        Exam exam = Exam.builder()
+                .name(request.name())
+                .code(request.code())
+                .description(request.description())
+                .isActive(true)
+                .build();
         return examRepository.save(exam);
     }
 
@@ -59,12 +64,14 @@ public class ExamCatalogServiceImpl implements ExamCatalogService {
 
     @Override
     @Transactional
-    public Subject createSubject(UUID examId, Subject subject) {
+    public Subject createSubject(UUID examId, CreateSubjectRequest request) {
         Exam exam = getExamById(examId);
-        subject.setExam(exam);
-        if (subject.getIsActive() == null) {
-            subject.setIsActive(true);
-        }
+        Subject subject = Subject.builder()
+                .exam(exam)
+                .name(request.name())
+                .description(request.description())
+                .isActive(true)
+                .build();
         return subjectRepository.save(subject);
     }
 

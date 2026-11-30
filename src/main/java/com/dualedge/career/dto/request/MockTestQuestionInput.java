@@ -1,4 +1,4 @@
-package com.dualedge.career.dto;
+package com.dualedge.career.dto.request;
 
 import jakarta.validation.constraints.NotNull;
 

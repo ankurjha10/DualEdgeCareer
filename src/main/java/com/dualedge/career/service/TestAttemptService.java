@@ -1,6 +1,6 @@
 package com.dualedge.career.service;
 
-import com.dualedge.career.dto.SaveAnswerRequest;
+import com.dualedge.career.dto.request.SaveAnswerRequest;
 import com.dualedge.career.entity.TestAttempt;
 import com.dualedge.career.entity.TestAttemptAnswer;
 

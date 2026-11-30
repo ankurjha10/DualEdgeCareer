@@ -1,5 +1,6 @@
 package com.dualedge.career.service.impl;
 
+import com.dualedge.career.dto.request.CreateUserRequest;
 import com.dualedge.career.entity.Users;
 import com.dualedge.career.entity.enums.UserRole;
 import com.dualedge.career.entity.enums.UserStatus;
@@ -23,16 +24,21 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
-    public Users createUser(Users user) {
-        if (usersRepository.existsByEmail(user.getEmail())) {
-            throw new DuplicateResourceException("Email already registered: " + user.getEmail());
+    public Users createUser(CreateUserRequest request) {
+        if (usersRepository.existsByEmail(request.email())) {
+            throw new DuplicateResourceException("Email already registered: " + request.email());
         }
-        if (usersRepository.existsByPhone(user.getPhone())) {
-            throw new DuplicateResourceException("Phone already registered: " + user.getPhone());
+        if (usersRepository.existsByPhone(request.phone())) {
+            throw new DuplicateResourceException("Phone already registered: " + request.phone());
         }
-        if (user.getStatus() == null) {
-            user.setStatus(UserStatus.ACTIVE);
-        }
+        Users user = Users.builder()
+                .fullName(request.fullName())
+                .email(request.email())
+                .passwordHash(request.password())
+                .role(request.role())
+                .status(UserStatus.ACTIVE)
+                .phone(request.phone())
+                .build();
         return usersRepository.save(user);
     }
 

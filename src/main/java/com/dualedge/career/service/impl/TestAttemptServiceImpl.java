@@ -1,6 +1,6 @@
 package com.dualedge.career.service.impl;
 
-import com.dualedge.career.dto.SaveAnswerRequest;
+import com.dualedge.career.dto.request.SaveAnswerRequest;
 import com.dualedge.career.entity.MockTest;
 import com.dualedge.career.entity.MockTestQuestion;
 import com.dualedge.career.entity.Product;

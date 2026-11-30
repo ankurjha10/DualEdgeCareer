@@ -1,5 +1,7 @@
 package com.dualedge.career.service.impl;
 
+import com.dualedge.career.dto.request.AddAcademicRecordRequest;
+import com.dualedge.career.dto.request.UpsertStudentProfileRequest;
 import com.dualedge.career.entity.AcademicRecord;
 import com.dualedge.career.entity.StudentProfile;
 import com.dualedge.career.entity.Users;
@@ -32,22 +34,22 @@ public class StudentProfileServiceImpl implements StudentProfileService {
 
     @Override
     @Transactional
-    public StudentProfile createOrUpdateProfile(UUID userId, StudentProfile profileDetails) {
+    public StudentProfile createOrUpdateProfile(UUID userId, UpsertStudentProfileRequest request) {
         Users user = usersRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found: " + userId));
 
         StudentProfile profile = studentProfileRepository.findByUserId(userId)
                 .orElseGet(() -> StudentProfile.builder().user(user).build());
 
-        profile.setDateOfBirth(profileDetails.getDateOfBirth());
-        profile.setGender(profileDetails.getGender());
-        profile.setCategory(profileDetails.getCategory());
-        profile.setFatherName(profileDetails.getFatherName());
-        profile.setMotherName(profileDetails.getMotherName());
-        profile.setAddress(profileDetails.getAddress());
-        profile.setCity(profileDetails.getCity());
-        profile.setState(profileDetails.getState());
-        profile.setPincode(profileDetails.getPincode());
+        profile.setDateOfBirth(request.dateOfBirth());
+        profile.setGender(request.gender());
+        profile.setCategory(request.category());
+        profile.setFatherName(request.fatherName());
+        profile.setMotherName(request.motherName());
+        profile.setAddress(request.address());
+        profile.setCity(request.city());
+        profile.setState(request.state());
+        profile.setPincode(request.pincode());
 
         return studentProfileRepository.save(profile);
     }
@@ -66,21 +68,29 @@ public class StudentProfileServiceImpl implements StudentProfileService {
 
     @Override
     @Transactional
-    public AcademicRecord addAcademicRecord(UUID studentId, AcademicRecord record) {
+    public AcademicRecord addAcademicRecord(UUID studentId, AddAcademicRecordRequest request) {
         StudentProfile student = getProfileById(studentId);
-        record.setStudent(student);
+        BigDecimal percentage = request.percentage();
 
-        if (record.getPercentage() == null
-                && record.getObtainedMarks() != null
-                && record.getTotalMarks() != null) {
-            if (record.getTotalMarks() <= 0) {
+        if (percentage == null && request.obtainedMarks() != null && request.totalMarks() != null) {
+            if (request.totalMarks() <= 0) {
                 throw new BusinessValidationException("Total marks must be greater than zero");
             }
-            BigDecimal percentage = BigDecimal.valueOf(record.getObtainedMarks())
+            percentage = BigDecimal.valueOf(request.obtainedMarks())
                     .multiply(HUNDRED)
-                    .divide(BigDecimal.valueOf(record.getTotalMarks()), 2, RoundingMode.HALF_UP);
-            record.setPercentage(percentage);
+                    .divide(BigDecimal.valueOf(request.totalMarks()), 2, RoundingMode.HALF_UP);
         }
+
+        AcademicRecord record = AcademicRecord.builder()
+                .student(student)
+                .academicLevel(request.academicLevel())
+                .schoolName(request.schoolName())
+                .boardName(request.boardName())
+                .passingYear(request.passingYear())
+                .totalMarks(request.totalMarks())
+                .obtainedMarks(request.obtainedMarks())
+                .percentage(percentage)
+                .build();
 
         return academicRecordRepository.save(record);
     }

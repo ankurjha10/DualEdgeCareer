@@ -1,6 +1,8 @@
 package com.dualedge.career.service;
 
-import com.dualedge.career.dto.RecordAdmissionRequest;
+import com.dualedge.career.dto.request.CreateCollegeRequest;
+import com.dualedge.career.dto.request.CreateCourseRequest;
+import com.dualedge.career.dto.request.RecordAdmissionRequest;
 import com.dualedge.career.entity.Admission;
 import com.dualedge.career.entity.College;
 import com.dualedge.career.entity.CollegePreference;
@@ -25,11 +27,11 @@ public interface CounsellingAndAdmissionService {
 
     CounsellingCase updateCaseStatus(UUID caseId, CounsellingStatus status, String notes);
 
-    College createCollege(College college);
+    College createCollege(CreateCollegeRequest request);
 
     List<College> getActiveColleges();
 
-    Course createCourse(UUID collegeId, Course course);
+    Course createCourse(UUID collegeId, CreateCourseRequest request);
 
     List<Course> getActiveCoursesByCollege(UUID collegeId);
 
