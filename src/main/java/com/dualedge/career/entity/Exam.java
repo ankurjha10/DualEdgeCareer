@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -15,7 +16,7 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class Exams {
+public class Exam {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -35,6 +36,6 @@ public class Exams {
     @CreationTimestamp
     private Instant createdAt;
 
-    @CreationTimestamp
+    @UpdateTimestamp
     private Instant updatedAt;
 }

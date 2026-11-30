@@ -49,6 +49,9 @@ public class Users {
     @NotBlank
     private String phone;
 
+    @OneToOne(mappedBy = "user")
+    private StudentProfile studentProfile;
+
     @CreationTimestamp
     @NotNull
     private Instant createdAt;
