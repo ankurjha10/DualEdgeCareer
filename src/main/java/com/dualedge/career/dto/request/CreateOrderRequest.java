@@ -11,6 +11,6 @@ import java.util.UUID;
 public record CreateOrderRequest(
         @NotNull UUID userId,
         BigDecimal discountAmount,
-        @NotEmpty @Valid List<CreateOrderItemRequest> items
+        @NotEmpty List<@Valid CreateOrderItemRequest> items
 ) {
 }

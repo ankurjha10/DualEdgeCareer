@@ -19,6 +19,6 @@ public record CreateQuestionRequest(
         @NotNull BigDecimal marks,
         BigDecimal negativeMarks,
         String explanation,
-        @NotEmpty @Valid List<QuestionOptionInput> options
+        @NotEmpty List<@Valid QuestionOptionInput> options
 ) {
 }

@@ -6,6 +6,6 @@ import jakarta.validation.constraints.NotEmpty;
 import java.util.List;
 
 public record AddMockTestQuestionsRequest(
-        @NotEmpty @Valid List<MockTestQuestionInput> questions
+        @NotEmpty List<@Valid MockTestQuestionInput> questions
 ) {
 }
