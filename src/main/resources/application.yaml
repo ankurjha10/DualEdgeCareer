@@ -1,6 +1,8 @@
 spring:
   application:
     name: Dual Edge Career
+  config:
+    import: optional:file:.env[.properties]
 
   datasource:
     url: jdbc:postgresql://localhost:5432/dualedgecareer
@@ -14,3 +16,7 @@ spring:
     properties:
       hibernate:
         format_sql: true
+
+razorpay:
+  key-id: ${RAZORPAY_KEY_ID:}
+  key-secret: ${RAZORPAY_KEY_SECRET:}
